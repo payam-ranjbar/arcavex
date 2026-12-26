@@ -41,7 +41,8 @@ Then:
 uv tool install --python 3.12 git+https://github.com/payam-ranjbar/arcavex
 arcavex doctor                     # every row should read ok
 
-# 2. Teach the assistant the craft, then restart it (a host reads its skills at start-up).
+# 2. Teach the assistant the craft and how to run workspaces, then restart it (a host reads its
+#    skills at start-up).
 arcavex skill install
 
 # 3. Optional, for an MCP host (Claude Desktop, Claude Code, Codex): register the server,
@@ -66,9 +67,10 @@ Notes on the install:
   install is `uv venv` then `uv pip install -e ".[dev]"`; the command is then
   `.venv/Scripts/arcavex.exe` (Windows) or `.venv/bin/arcavex` (elsewhere), or `uv run arcavex …`.
   Everything else — pip, ICU, fonts, the configuration home — is in [docs/install.md](docs/install.md).
-- Once the package is published to PyPI, `uv tool install arcavex` will be the whole install. It is
-  not published yet, and there are no GitHub releases yet; the repository URL is the install today.
-- `arcavex skill install` writes the skill to `~/.claude/skills` (Claude Code) and
+- The package is not on PyPI, so the repository URL is the install. Each
+  [GitHub release](https://github.com/payam-ranjbar/arcavex/releases) also attaches the wheel and a
+  standalone Windows engine that needs no Python.
+- `arcavex skill install` writes two skills, `arcavex-design-studio` and `arcavex-workspace`, to `~/.claude/skills` (Claude Code) and
   `~/.agents/skills` (Codex and the ChatGPT desktop app). `--target` selects one (`claude-code`,
   `agents`; `codex` and `chatgpt` are aliases for `agents`), `--path DIR` covers anything else,
   `--project` installs into the current repository so it travels with a clone, and `--list` shows
@@ -80,6 +82,24 @@ Notes on the install:
 
 **New here?** [Install](docs/install.md) → [Quick start](docs/quick-start.md) (a 10-minute path
 from a first render to exports, locales, and provenance) → [Tutorials](docs/tutorials/).
+
+## A workspace for each organization or project
+
+The engine is this repository. A **workspace** is one organization, client or project that uses it:
+a folder with its own brand kit, templates, assets and poster jobs. Ask your assistant for one in a
+sentence:
+
+> Make me a workspace for Riverside Makers, a community workshop. Dark green, bold type. Start with
+> an open-day poster.
+
+The `arcavex-workspace` skill creates the folder, records what you said, lists what it does not know
+as open questions instead of guessing, and makes the first piece. From there you can ask the same
+workspace for other kinds of piece (a speaker post, a quote card, a recap) and each approved kind
+becomes a reusable template. "Which workspaces do I have?" lists them, and naming one opens it. For a
+client, ask for the full setup: an interview, visual options to react to, and a complete brand kit.
+
+Workspaces go in `~/Arcavex-Workspaces` unless you choose another folder. The skill's scripts need
+Python 3.9 or newer.
 
 ## Working with an assistant
 

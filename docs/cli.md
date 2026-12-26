@@ -60,7 +60,7 @@ before following any command instructions.
 | [`mcp …`](#mcp) | MCP authoring server: serve/tools; `install` registers it with an AI host. |
 | [`ext …`](#ext) | Trusted local extension lifecycle. |
 | [`editor …`](#editor) | Semantic project editing: apply a transaction, undo, redo, history. |
-| [`skill install`](#skill) | Install the bundled design skill into an AI assistant. |
+| [`skill install`](#skill) | Install the bundled design and workspace skills into an AI assistant. |
 | [`desktop handshake`](#desktop) | What Arcavex Desktop checks before it trusts an engine. |
 
 ---
@@ -683,7 +683,8 @@ every refusal are in [desktop/editor.md](desktop/editor.md).
 
 ## skill
 
-Install the bundled design skill — the document that teaches an AI assistant this engine's
+Install the bundled skills: `arcavex-workspace`, which creates and finds the folder each
+organization or project works in, and the design skill — the document that teaches an AI assistant this engine's
 authoring loop, art direction, multi-format and locale work, and verification — into the
 assistant's own skill directory.
 

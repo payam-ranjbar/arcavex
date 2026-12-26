@@ -28,6 +28,7 @@ _payload = runpy.run_path(str(ROOT / "packaging" / "payload.py"))["stage_payload
 )
 datas += [(str(_payload / "build.json"), "arcavex/_bundled")]
 datas += [(str(_payload / "skill"), "arcavex/_bundled/skill")]
+datas += [(str(_payload / "skills"), "arcavex/_bundled/skills")]
 
 # Package metadata. `services.doctor.engine_version()` reads it via importlib.metadata; without
 # it a frozen build reports "0.0.0+unknown" and every exported PDF differs from the installed

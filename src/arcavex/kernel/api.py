@@ -589,6 +589,7 @@ class SkillInstallReport(BaseModel):
 
     ``targets`` describes every destination considered; ``installed`` lists the ones written this
     run, so a no-op (already present, no ``--force``) is distinguishable from a write.
+    ``companions`` names the skills installed beside ``skill`` at every destination.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -599,6 +600,7 @@ class SkillInstallReport(BaseModel):
     source: str
     targets: list[SkillTargetInfo] = Field(default_factory=list)
     installed: list[str] = Field(default_factory=list)
+    companions: list[str] = Field(default_factory=list)
     diagnostics: list[Diagnostic] = Field(default_factory=list)
 
 

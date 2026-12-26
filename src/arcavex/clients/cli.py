@@ -2598,7 +2598,7 @@ def skill_install(
     no_color: bool = typer.Option(False, "--no-color", help="Disable colored output."),
     quiet: bool = typer.Option(False, "--quiet", help="Suppress human output."),
 ) -> None:
-    """Install the bundled design skill so an AI assistant knows how to drive Arcavex."""
+    """Install the bundled skills so an AI assistant can design with Arcavex and run workspaces."""
     if json_out:
         _force_utf8_stdout()
     console = Console(no_color=no_color)
@@ -2632,7 +2632,7 @@ def _print_skill_report(console: Console, report: object, *, list_only: bool) ->
         console.print(f"  [dim]{state}[/dim]")
     installed = report.installed  # type: ignore[attr-defined]
     if installed:
-        console.print(f"Installed {report.skill} to {len(installed)} location(s):")  # type: ignore[attr-defined]
+        console.print(f"Installed {', '.join([report.skill, *report.companions])}:")  # type: ignore[attr-defined]
         for where in installed:
             console.print(f"  {where}")
         console.print("Restart the assistant to pick it up.")

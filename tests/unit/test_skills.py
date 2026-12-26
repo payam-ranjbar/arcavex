@@ -60,7 +60,10 @@ def test_every_reference_link_resolves() -> None:
 def test_install_writes_the_tree(tmp_path: Path) -> None:
     report = SkillService().install(path=tmp_path)
     assert report.ok, report.diagnostics
-    assert report.installed == [str(tmp_path / SKILL_NAME)]
+    assert report.installed == [str(tmp_path / SKILL_NAME), str(tmp_path / "arcavex-workspace")]
+    assert report.companions == ["arcavex-workspace"]
+    assert (tmp_path / "arcavex-workspace" / "scripts" / "workspace.py").is_file()
+    assert (tmp_path / "arcavex-workspace" / "assets" / "kit" / "registry.json").is_file()
     assert (tmp_path / SKILL_NAME / "SKILL.md").is_file()
     assert (tmp_path / SKILL_NAME / "references" / "extending.md").is_file()
 
@@ -72,6 +75,18 @@ def test_reinstall_without_force_is_refused(tmp_path: Path) -> None:
     second = service.install(path=tmp_path)
     assert second.installed == []
     assert any(d.code == "ARC-SKL-003" for d in second.diagnostics)
+
+
+def test_a_missing_companion_is_added_without_force(tmp_path: Path) -> None:
+    """An engine upgrade brings a skill the earlier install did not have."""
+    import shutil
+
+    service = SkillService()
+    service.install(path=tmp_path)
+    shutil.rmtree(tmp_path / "arcavex-workspace")
+    report = service.install(path=tmp_path)
+    assert report.ok
+    assert report.installed == [str(tmp_path / "arcavex-workspace")]
 
 
 def test_force_overwrites(tmp_path: Path) -> None:
@@ -128,7 +143,8 @@ def test_codex_and_chatgpt_are_aliases_of_one_destination(
     monkeypatch.chdir(tmp_path)
     report = SkillService().install(targets=[alias], project=True)
     assert report.ok, report.diagnostics
-    assert report.installed == [str(tmp_path / ".agents" / "skills" / SKILL_NAME)]
+    base = tmp_path / ".agents" / "skills"
+    assert report.installed == [str(base / SKILL_NAME), str(base / "arcavex-workspace")]
     assert len(SkillService().list_targets().targets) == 2
 
 

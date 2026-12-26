@@ -20,6 +20,9 @@ from arcavex.kernel.api import SkillInstallReport, SkillTargetInfo
 from arcavex.kernel.diagnostics import Diagnostic, diagnostic
 
 SKILL_NAME = "arcavex-design-studio"
+#: Skills installed beside the design skill. ``arcavex-workspace`` creates and finds the folders
+#: that hold one organization's or project's brand, templates and jobs.
+COMPANION_SKILLS = ("arcavex-workspace",)
 
 
 @dataclass(frozen=True)
@@ -67,6 +70,18 @@ def bundled_skill_dir() -> Path | None:
     return None
 
 
+def companion_skill_dirs() -> list[Path]:
+    """Locate the skills shipped beside the design skill; absent ones are left out."""
+    here = Path(__file__).resolve()
+    out: list[Path] = []
+    for name in COMPANION_SKILLS:
+        for root in (here.parents[1] / "_bundled" / "skills", here.parents[3] / "skills"):
+            if (root / name / "SKILL.md").is_file():
+                out.append(root / name)
+                break
+    return out
+
+
 def target_infos(
     explicit: Path | None = None, *, project: bool = False
 ) -> list[SkillTargetInfo]:
@@ -105,7 +120,7 @@ def target_infos(
 
 
 class SkillService:
-    """Copies the bundled skill into one or more harness skill directories."""
+    """Copies the bundled skills into one or more harness skill directories."""
 
     def list_targets(
         self, path: Path | None = None, *, project: bool = False
@@ -120,6 +135,7 @@ class SkillService:
             source=str(source),
             targets=target_infos(path, project=project),
             installed=[],
+            companions=[skill.name for skill in companion_skill_dirs()],
         )
 
     def install(
@@ -165,8 +181,14 @@ class SkillService:
 
         installed: list[str] = []
         diagnostics: list[Diagnostic] = []
-        for target in wanted:
-            destination = Path(target.path)
+        companions = companion_skill_dirs()
+        copies = [
+            (skill, Path(target.path).with_name(skill.name) if skill != source
+             else Path(target.path))
+            for target in wanted
+            for skill in (source, *companions)
+        ]
+        for skill, destination in copies:
             if destination.exists() and not force:
                 if (destination / "SKILL.md").is_file():
                     diagnostics.append(
@@ -182,7 +204,9 @@ class SkillService:
                 if destination.exists():
                     shutil.rmtree(destination)
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copytree(source, destination)
+                shutil.copytree(
+                    skill, destination, ignore=shutil.ignore_patterns("__pycache__")
+                )
                 marker = destination / "SKILL.md"
                 marker.write_text(
                     marker.read_text(encoding="utf-8").replace(
@@ -205,6 +229,7 @@ class SkillService:
             source=str(source),
             targets=wanted,
             installed=installed,
+            companions=[skill.name for skill in companions],
             diagnostics=diagnostics,
         )
 

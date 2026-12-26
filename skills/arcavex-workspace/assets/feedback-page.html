@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1b1d1c; --muted: #5d6460; --line: #d9d8d2;
+    --accent: #1f5c46; --accent-ink: #ffffff; --yes: #1f7a4d; --maybe: #9a6a00; --no: #a8332b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151716; --panel: #1e2120; --ink: #ecebe6; --muted: #a2a8a4; --line: #353a37;
+      --accent: #7fcfae; --accent-ink: #10231c; --yes: #6fd09c; --maybe: #e0b354; --no: #ef8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  header .meta { color: var(--muted); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 6px 0 10px; }
+  .intro { max-width: 70ch; color: var(--muted); margin: 0 0 24px; }
+  .how { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 26px; font-size: 14px; }
+  .options { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .option { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .option.top { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .option h2 { font-size: 18px; margin: 0; display: flex; gap: 10px; align-items: baseline; }
+  .tag { font: 700 13px/1 ui-monospace, Consolas, monospace; background: var(--ink); color: var(--bg);
+    border-radius: 5px; padding: 4px 7px; }
+  .note { color: var(--muted); font-size: 14px; margin: 0; }
+  .visual img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 8px; }
+  .swatches:empty { display: none; }
+  .swatch { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 12px; }
+  .swatch { position: relative; }
+  .swatch .chip { display: block; height: 56px; cursor: pointer; position: relative; }
+  .swatch .chip input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; border: 0; padding: 0; }
+  .swatch .chip:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .swatch .cap { padding: 6px 8px; background: var(--panel); }
+  .swatch .cap input { border: 0; border-bottom: 1px dashed var(--line); border-radius: 0; padding: 1px 0;
+    font-size: 12px; background: transparent; }
+  .swatch .hex { font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+  .swatch.changed { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .swatch .was { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--muted);
+    text-decoration: line-through; }
+  .swatch .drop { position: absolute; top: 4px; right: 4px; padding: 2px 7px; font-size: 12px;
+    border-radius: 999px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+  .colour-tools { display: flex; gap: 10px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .colour-tools button { padding: 7px 12px; font-size: 13px; font-weight: 500; }
+  .colour-tools .hint { font-size: 12px; color: var(--muted); }
+  .specimen { border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-wrap: anywhere; }
+  .specimen .fam { font: 12px ui-monospace, Consolas, monospace; color: var(--muted); }
+  .verdict { display: flex; gap: 6px; flex-wrap: wrap; }
+  .verdict label, .pick label { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px;
+    font-size: 14px; cursor: pointer; user-select: none; }
+  .verdict input, .pick input { position: absolute; opacity: 0; }
+  .verdict input:focus-visible + span, .pick input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .verdict label:has(input[value="yes"]:checked) { background: var(--yes); color: var(--panel); border-color: var(--yes); }
+  .verdict label:has(input[value="maybe"]:checked) { background: var(--maybe); color: var(--panel); border-color: var(--maybe); }
+  .verdict label:has(input[value="no"]:checked) { background: var(--no); color: var(--panel); border-color: var(--no); }
+  .pick label:has(input:checked) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  textarea, input[type="text"] { width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+  textarea { min-height: 70px; resize: vertical; }
+  section.block { margin-top: 30px; }
+  section.block h3 { font-size: 17px; margin: 0 0 10px; }
+  .q { margin-bottom: 14px; }
+  .q label { display: block; font-size: 15px; margin-bottom: 5px; }
+  .pick { display: flex; gap: 8px; flex-wrap: wrap; }
+  .out { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  #result { min-height: 190px; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  .bar { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  button { font: 600 15px/1 inherit; background: var(--accent); color: var(--accent-ink); border: 0;
+    border-radius: 9px; padding: 12px 20px; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  #copied { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="meta" id="meta"></div>
+    <h1 id="title"></h1>
+    <p class="intro" id="intro"></p>
+    <div class="how">
+      React to each option, pick the closest one, answer any questions below, then press
+      <strong>Copy feedback</strong> and paste it into the chat. Click any colour to change it, or add your own.
+      Nothing is sent anywhere; this page is a local file.
+    </div>
+  </header>
+
+  <div class="options" id="options"></div>
+
+  <section class="block" id="pick-block">
+    <h3>Closest overall</h3>
+    <div class="pick" id="pick"></div>
+  </section>
+
+  <section class="block" id="own-block" hidden>
+    <h3>Your own colours</h3>
+    <p class="note">Add any colour that is missing from the options, with a name for what it is.</p>
+    <div class="swatches" id="sw-own"></div>
+    <div class="colour-tools"><button type="button" class="ghost" id="add-own">Add a colour</button></div>
+  </section>
+
+  <section class="block" id="questions-block" hidden>
+    <h3>Questions</h3>
+    <div id="questions"></div>
+  </section>
+
+  <section class="block">
+    <h3>Anything else</h3>
+    <textarea id="overall" placeholder="What is missing, what to combine, what to drop"></textarea>
+  </section>
+
+  <section class="block out">
+    <h3>Your feedback</h3>
+    <textarea id="result" readonly aria-label="Feedback text to paste into the chat"></textarea>
+    <div class="bar">
+      <button id="copy" type="button">Copy feedback</button>
+      <button id="clear" type="button" class="ghost">Clear my answers</button>
+      <span id="copied" role="status"></span>
+    </div>
+  </section>
+</main>
+
+<script id="spec" type="application/json">__SPEC_JSON__</script>
+<script>
+(function () {
+  var spec = JSON.parse(document.getElementById('spec').textContent);
+  var key = 'arcavex-setup:' + spec.org + ':' + spec.item + ':' + spec.round;
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') node.textContent = attrs[k];
+      else if (k === 'style') node.setAttribute('style', attrs[k]);
+      else node[k] = attrs[k];
+    });
+    (children || []).forEach(function (c) { node.appendChild(c); });
+    return node;
+  }
+
+  $('meta').textContent = spec.org + ' · round ' + spec.round + ' · ' + spec.item;
+  $('title').textContent = spec.topic;
+  $('intro').textContent = spec.intro || '';
+
+  function hex6(value) {
+    var v = String(value || '').trim().toLowerCase();
+    if (/^#[0-9a-f]{3}$/.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    return /^#[0-9a-f]{6}$/.test(v) ? v : '#888888';
+  }
+  // One editable colour. `added` marks a colour the user created; originals keep their first value.
+  function swatch(role, hex, added) {
+    var orig = hex6(hex);
+    var picker = el('input', { type: 'color', value: orig });
+    picker.setAttribute('aria-label', 'Change colour ' + (role || ''));
+    var chip = el('label', { className: 'chip', style: 'background:' + orig }, [picker]);
+    var name = added
+      ? el('input', { type: 'text', className: 'role', placeholder: 'name or job', value: role })
+      : el('div', { className: 'role', text: role });
+    var code = el('div', { className: 'hex', text: orig });
+    var was = el('div', { className: 'was' });
+    var node = el('div', { className: 'swatch' }, [chip, el('div', { className: 'cap' }, [name, code, was])]);
+    node.dataset.orig = added ? '' : orig;
+    node.dataset.added = added ? '1' : '';
+    function paint() {
+      var now = picker.value.toLowerCase();
+      chip.style.background = now;
+      code.textContent = now;
+      var changed = !added && now !== orig;
+      node.classList.toggle('changed', changed || added);
+      was.textContent = changed ? orig : '';
+    }
+    picker.addEventListener('input', paint);
+    if (added) {
+      var drop = el('button', { type: 'button', className: 'drop', textContent: 'Remove' });
+      drop.addEventListener('click', function () { node.remove(); build(); });
+      node.appendChild(drop);
+    }
+    paint();
+    return node;
+  }
+  function roleOf(node) {
+    var r = node.querySelector('.role');
+    return ((r.value !== undefined ? r.value : r.textContent) || '').trim() || 'unnamed';
+  }
+  function colourEdits(grid) {
+    var edits = [];
+    Array.prototype.forEach.call(grid.querySelectorAll('.swatch'), function (node) {
+      var now = node.querySelector('input[type="color"]').value.toLowerCase();
+      if (node.dataset.added) edits.push('+ ' + roleOf(node) + ' ' + now);
+      else if (now !== node.dataset.orig) edits.push(roleOf(node) + ' ' + node.dataset.orig + ' -> ' + now);
+    });
+    return edits;
+  }
+
+  function visual(opt) {
+    var box = el('div', { className: 'visual' });
+    if (opt.image) box.appendChild(el('img', { src: opt.image, alt: 'Option ' + opt.id + ': ' + (opt.title || '') }));
+    if (opt.swatches) {
+      var grid = el('div', { className: 'swatches', id: 'sw-' + opt.id });
+      opt.swatches.forEach(function (s) { grid.appendChild(swatch(s.role || s.name || '', s.hex, false)); });
+      box.appendChild(grid);
+      var add = el('button', { type: 'button', className: 'ghost', textContent: 'Add a colour' });
+      add.addEventListener('click', function () { grid.appendChild(swatch('', '#888888', true)); build(); });
+      box.appendChild(el('div', { className: 'colour-tools' }, [
+        add, el('span', { className: 'hint', text: 'Click a colour to change it.' })
+      ]));
+    }
+    (opt.specimens || []).forEach(function (s) {
+      box.appendChild(el('div', { className: 'specimen',
+        style: (s.background ? 'background:' + s.background + ';' : '') + (s.color ? 'color:' + s.color + ';' : '') }, [
+        el('div', { className: 'fam', text: s.family + (s.role ? ' · ' + s.role : '') }),
+        el('div', { text: s.text, dir: s.dir || 'auto',
+          style: 'font-family:"' + s.family + '",system-ui,sans-serif;font-size:' + (s.size || 28) +
+                 'px;font-weight:' + (s.weight || 400) + ';line-height:1.15' })
+      ]));
+    });
+    if (opt.html) { var raw = el('div', {}); raw.innerHTML = opt.html; box.appendChild(raw); }
+    return box;
+  }
+
+  spec.options.forEach(function (opt) {
+    var verdict = el('div', { className: 'verdict' });
+    [['yes', 'Yes'], ['maybe', 'Parts of it'], ['no', 'No']].forEach(function (v) {
+      verdict.appendChild(el('label', {}, [
+        el('input', { type: 'radio', name: 'v-' + opt.id, value: v[0] }),
+        el('span', { text: v[1] })
+      ]));
+    });
+    $('options').appendChild(el('article', { className: 'option', id: 'opt-' + opt.id }, [
+      el('h2', {}, [el('span', { className: 'tag', text: opt.id }), el('span', { text: opt.title || '' })]),
+      opt.note ? el('p', { className: 'note', text: opt.note }) : el('span'),
+      visual(opt),
+      verdict,
+      el('textarea', { id: 'c-' + opt.id, placeholder: 'What works or does not in ' + opt.id })
+    ]));
+    $('pick').appendChild(el('label', {}, [
+      el('input', { type: 'radio', name: 'pick', value: opt.id }), el('span', { text: opt.id })
+    ]));
+  });
+  $('pick').appendChild(el('label', {}, [
+    el('input', { type: 'radio', name: 'pick', value: 'none' }), el('span', { text: 'None of these' })
+  ]));
+
+  var hasColour = spec.palette_input || spec.options.some(function (o) { return o.swatches; });
+  if (hasColour) {
+    $('own-block').hidden = false;
+    $('add-own').addEventListener('click', function () { $('sw-own').appendChild(swatch('', '#888888', true)); build(); });
+  }
+
+  (spec.questions || []).forEach(function (q, i) {
+    $('questions-block').hidden = false;
+    $('questions').appendChild(el('div', { className: 'q' }, [
+      el('label', { htmlFor: 'q-' + i, text: (i + 1) + '. ' + q }),
+      el('input', { type: 'text', id: 'q-' + i })
+    ]));
+  });
+
+  function checked(name) {
+    var node = document.querySelector('input[name="' + name + '"]:checked');
+    return node ? node.value : '';
+  }
+  function build() {
+    var pick = checked('pick');
+    var lines = ['=== ARCAVEX SETUP FEEDBACK ===',
+      'org: ' + spec.org, 'item: ' + spec.item, 'round: ' + spec.round, 'topic: ' + spec.topic,
+      'choice: ' + (pick || '(not chosen)')];
+    spec.options.forEach(function (opt) {
+      var v = checked('v-' + opt.id) || 'no answer';
+      var c = $('c-' + opt.id).value.trim();
+      lines.push(opt.id + ' [' + v + ']' + (c ? ': ' + c.replace(/\s*\n\s*/g, ' / ') : ''));
+      var grid = $('sw-' + opt.id);
+      var edits = grid ? colourEdits(grid) : [];
+      if (edits.length) lines.push(opt.id + ' colours: ' + edits.join(' | '));
+      $('opt-' + opt.id).classList.toggle('top', pick === opt.id);
+    });
+    (spec.questions || []).forEach(function (q, i) {
+      lines.push('Q' + (i + 1) + ' ' + q + ' -> ' + ($('q-' + i).value.trim() || '(no answer)'));
+    });
+    var own = hasColour ? colourEdits($('sw-own')) : [];
+    if (own.length) lines.push('own colours: ' + own.join(' | '));
+    var overall = $('overall').value.trim();
+    lines.push('overall: ' + (overall ? overall.replace(/\s*\n\s*/g, ' / ') : '(none)'));
+    lines.push('=== END ===');
+    $('result').value = lines.join('\n');
+    save();
+  }
+
+  function fields() {
+    return Array.prototype.slice.call(document.querySelectorAll(
+      'main input:not([type="color"]):not(.role), main textarea:not(#result)'));
+  }
+  function grids() { return Array.prototype.slice.call(document.querySelectorAll('.swatches')); }
+  function save() {
+    try {
+      var data = {};
+      fields().forEach(function (f) {
+        if (f.type === 'radio') { if (f.checked) data[f.name] = f.value; }
+        else data[f.id] = f.value;
+      });
+      data.__colours = {};
+      grids().forEach(function (grid) {
+        data.__colours[grid.id] = Array.prototype.map.call(grid.querySelectorAll('.swatch'), function (node) {
+          return { role: roleOf(node), hex: node.querySelector('input[type="color"]').value, added: !!node.dataset.added };
+        });
+      });
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch (e) { /* storage is a convenience; the page works without it */ }
+  }
+  function restore() {
+    try {
+      var data = JSON.parse(localStorage.getItem(key) || '{}');
+      fields().forEach(function (f) {
+        if (f.type === 'radio') f.checked = data[f.name] === f.value;
+        else if (data[f.id] !== undefined) f.value = data[f.id];
+      });
+      grids().forEach(function (grid) {
+        var saved = (data.__colours || {})[grid.id] || [];
+        var originals = grid.querySelectorAll('.swatch');
+        saved.forEach(function (c, i) {
+          if (c.added) { grid.appendChild(swatch(c.role === 'unnamed' ? '' : c.role, c.hex, true)); return; }
+          var picker = originals[i] && originals[i].querySelector('input[type="color"]');
+          if (picker) { picker.value = c.hex; picker.dispatchEvent(new Event('input')); }
+        });
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  document.querySelector('main').addEventListener('input', build);
+  document.querySelector('main').addEventListener('change', build);
+
+  $('copy').addEventListener('click', function () {
+    build();
+    var text = $('result').value;
+    function done(ok) {
+      $('copied').textContent = ok ? 'Copied. Paste it into the chat.'
+        : 'Could not copy automatically. The text is selected: press Ctrl+C or Cmd+C.';
+    }
+    function fallback() {
+      $('result').focus(); $('result').select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      done(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else { fallback(); }
+  });
+
+  $('clear').addEventListener('click', function () {
+    fields().forEach(function (f) { if (f.type === 'radio') f.checked = false; else f.value = ''; });
+    grids().forEach(function (grid) {
+      Array.prototype.slice.call(grid.querySelectorAll('.swatch')).forEach(function (node) {
+        if (node.dataset.added) { node.remove(); return; }
+        var picker = node.querySelector('input[type="color"]');
+        picker.value = node.dataset.orig; picker.dispatchEvent(new Event('input'));
+      });
+    });
+    $('copied').textContent = '';
+    build();
+  });
+
+  restore();
+  build();
+})();
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@ class CustomBuildHook(BuildHookInterface):
         if self.target_name == "wheel":
             build_data["force_include"][str(payload / "build.json")] = "arcavex/_bundled/build.json"
             build_data["force_include"][str(payload / "skill")] = "arcavex/_bundled/skill"
+            build_data["force_include"][str(payload / "skills")] = "arcavex/_bundled/skills"
         else:
             build_data["force_include"][str(payload / "build.json")] = "build-identity.json"
 

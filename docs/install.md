@@ -31,9 +31,9 @@ From a clone of the repository, `uv tool install <path-to-clone>` installs that 
 way (it does not track later edits to the clone — use the [development install](#from-source-development)
 for that).
 
-The package is not on PyPI yet and there are no GitHub releases yet. Once it is published,
-`uv tool install arcavex` (or `pipx install arcavex`) becomes the whole install, and releases will
-attach the wheel; until then the repository URL above is the install.
+The package is not on PyPI, so the repository URL above is the install. Each
+[GitHub release](https://github.com/payam-ranjbar/arcavex/releases) also attaches the wheel, and a
+zip holding a standalone Windows engine (`arcavex.exe`) for machines without Python.
 
 ## From source (development)
 
@@ -89,7 +89,7 @@ Two commands connect an AI assistant to the engine; both are optional for a pers
 alone.
 
 ```bash
-arcavex skill install    # the design skill, into each assistant's own skill directory
+arcavex skill install    # the design and workspace skills, into each assistant's own skill directory
 arcavex mcp install      # the MCP server, registered with Claude Code / Claude Desktop / Codex
 ```
 
