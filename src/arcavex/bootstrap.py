@@ -155,7 +155,7 @@ def build_compiler_stack(
 
     style_resolver = StyleResolver()
     compiler = Compiler(
-        available_fonts=frozenset(text_service.families),
+        available_fonts=frozenset(text_service.resolvable_families),
         functions=build_function_table(registries),
         masks=mask_names,
         mask_schema=mask_schema,

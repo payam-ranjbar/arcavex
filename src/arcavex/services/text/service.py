@@ -172,6 +172,28 @@ def _name_table_family(table: bytes) -> str | None:
     return min(candidates)[1] if candidates else None
 
 
+_WEIGHT_WORDS = frozenset(
+    "thin extralight ultralight light medium semibold demibold bold extrabold ultrabold black heavy"
+    .split()
+)
+
+
+def _legacy_aliases(families: set[str]) -> dict[str, str]:
+    """Map the short names older Windows builds registered to the families they meant.
+
+    Those builds dropped a trailing weight word, so ``Archivo Black`` was registered as
+    ``Archivo`` and templates were written with ``fonts: {"Archivo Black": Archivo}``. The short
+    name still resolves to the same face, but only when it is unambiguous: a real family of that
+    name, or two families sharing it, leaves it unresolved (``ARC-RND-010``) as before.
+    """
+    short: dict[str, list[str]] = {}
+    for family in families:
+        head, _, last = family.rpartition(" ")
+        if head and last.lower() in _WEIGHT_WORDS and head not in families:
+            short.setdefault(head, []).append(family)
+    return {name: owners[0] for name, owners in short.items() if len(owners) == 1}
+
+
 def family_name(path: Path) -> str | None:
     """Return the family name the engine will resolve for a font file, or ``None`` if unreadable.
 
@@ -225,6 +247,11 @@ class TextService:
                 self._families.add(family)
                 self._by_family.setdefault(family, []).append(typeface)
                 self._all_typefaces.append(typeface)
+        self._aliases = _legacy_aliases(self._families)
+        for alias, family in self._aliases.items():
+            self._by_family[alias] = self._by_family[family]
+            for typeface in self._by_family[family]:
+                self._provider.registerTypeface(typeface, skia.String(alias))
         self._collection = skia.textlayout.FontCollection()
         self._collection.setDefaultFontManager(self._provider)
         self._unicode = skia.Unicode()
@@ -233,6 +260,11 @@ class TextService:
     def families(self) -> set[str]:
         """The set of font family names available in the bundled database."""
         return set(self._families)
+
+    @property
+    def resolvable_families(self) -> set[str]:
+        """Every name a template may use: :attr:`families` plus legacy short names."""
+        return self._families | set(self._aliases)
 
     def font_metrics(self, req: FontMetricsRequest) -> FontMetricsReport:
         """Measure one family at a size: line/ascent/descent/cap/x-height and sample advance.
@@ -285,7 +317,7 @@ class TextService:
                 "Use a positive length such as '40pt'.",
             )
 
-        if req.family in self._families:
+        if req.family in self.resolvable_families:
             families, fallback = (req.family,), False
         else:
             families, fallback = (self._fallback_family(),), True

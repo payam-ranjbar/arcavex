@@ -14,6 +14,12 @@ the engine and the IR schema.
   separate `arcavex-org-workspace-initializer` repository.
 - `SkillInstallReport.companions` names the skills installed beside the design skill (additive).
 
+### Fixed — templates written for older Windows builds
+
+- A family's old Windows short name resolves again. Those builds registered `Archivo Black` as
+  `Archivo`, and templates that mapped the name to compensate failed with `ARC-RND-010` once the
+  registration was fixed. The short name is accepted only when exactly one installed family owns it.
+
 ### Fixed — the beginner path (#4)
 
 - The 66 commits of #4 are now in this branch. They had been merged into a side branch after that
