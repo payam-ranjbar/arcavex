@@ -1,0 +1,9 @@
+# Shared asset provenance - one entry per asset. No entry, no use.
+# Schema (path is relative to assets/):
+#   path, source (where obtained), rights (licence or ownership, checked at the source),
+#   transformation, added (date), notes
+# Use "PUBLICATION RIGHTS UNVERIFIED - review use only" for anything not cleared.
+
+entries: []
+
+fonts: []

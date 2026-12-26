@@ -7,7 +7,6 @@
   "packages": {
     ".": {
       "release-type": "python",
-      "draft": true,
       "component": "engine",
       "package-name": "arcavex",
       "changelog-path": "CHANGELOG.md",

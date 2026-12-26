@@ -74,6 +74,7 @@ def test_wheel_carries_identity_and_skill_outside_checkout(tmp_path: Path) -> No
     skill = (unpacked / "arcavex/_bundled/skill/SKILL.md").read_text()
     assert identity["commit"] and identity["commit"] in skill
     assert "<!-- engine-build -->" not in skill
+    assert (unpacked / "arcavex/_bundled/skills/arcavex-workspace/scripts/workspace.py").is_file()
     env = dict(os.environ, PYTHONPATH=str(unpacked), ARCAVEX_HOME=str(tmp_path / "home"))
     version = subprocess.run([sys.executable, "-m", "arcavex.clients.cli", "--version"],
                              cwd=tmp_path, env=env, capture_output=True, text=True)

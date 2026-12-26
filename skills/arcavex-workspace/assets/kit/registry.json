@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "{{ORG_NAME}} template registry. Every reusable Arcavex template gets one entry here. The design-start skill triages briefs against this catalog; keep entries truthful - 'verified_for' is a contract, not marketing.",
+  "updated": "{{DATE}}",
+  "templates": []
+}

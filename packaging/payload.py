@@ -60,4 +60,14 @@ def stage_payload(root: Path, target: Path) -> Path:
         encoding="utf-8",
         newline="\n",
     )
+    # The companion skills carry no build marker: they drive whichever engine is installed.
+    for companion in ("arcavex-workspace",):
+        source = root / "skills" / companion
+        if source.is_dir():
+            shutil.copytree(
+                source,
+                target / "skills" / companion,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
     return target
