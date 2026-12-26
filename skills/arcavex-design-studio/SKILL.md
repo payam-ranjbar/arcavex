@@ -39,9 +39,14 @@ Builds without an optional group:
 
 If `arcavex` is absent from PATH, locate the installed executable once. The standard Windows
 standalone location is `%LOCALAPPDATA%\Programs\Arcavex\arcavex.exe`; use its actual install
-directory if different. Add that directory to the shell's PATH once and reuse it. Do not try
-Python module entry points for a standalone installation. A source checkout may use its venv's
-`arcavex` script. If no engine is available, report the missing setup.
+directory if different. Arcavex Desktop also carries a full CLI in the `engine/` folder beside the
+application. Add that directory to the shell's PATH once and reuse it. A Python install whose
+scripts directory is not on PATH answers to `python -m arcavex`; a standalone one does not.
+
+With no shell but `arcavex_*` MCP tools, follow the [MCP appendix](#mcp-appendix). With neither, say
+so and give the install and connection steps from
+[engine-and-loop.md](references/engine-and-loop.md#installing). Never improvise the design in another
+tool instead.
 
 ```bash
 cd /path/to/campaign
@@ -202,8 +207,9 @@ It compares siblings; examine pixels for collisions across groups. Clean validat
 not establish readable typography or good design. Use `explain ARC-... --json` for a diagnostic.
 
 Edit by stable node IDs with `template patch`, never regex substitutions in YAML. Set/remove
-metadata with `template.<section>[.<field>]`; split-template metadata lives in sidecar files and
-must be edited there. Batch edits with `--ops-file`; stale source can be guarded by `--base-sha256`.
+entries with `formats.<name>`, `variables.<name>`, `preview_data.<key>`, `locales.<name>` or `style`
+(these also reach a split template's sidecar files); `template.<section>` replaces a whole section of
+a one-file template. To change one format or locale only, add `--format F` and/or `--locale L`. Batch edits with `--ops-file`; stale source can be guarded by `--base-sha256`.
 For an existing desktop project that needs undo/history or policy enforcement, use the semantic
 `editor apply` transaction workflow in [engine-and-loop.md](references/engine-and-loop.md).
 
@@ -238,9 +244,15 @@ measurement that shows it fixed (see
 review occurred. Deliver the renders, editable template, data, assets, fonts/style references, and
 a short statement of the formats/locales/content limits actually verified.
 
+Put the result in front of the person: open the rendered file for them and state its absolute path.
+A preview returned over MCP is shown to you, not to them. If Arcavex Desktop is open on the project,
+its window is already following the files.
+
 ## MCP appendix
 
 When only MCP is available, use `arcavex_template_inspect`, `arcavex_template_patch`,
 `arcavex_template_validate`, `arcavex_render_preview`, and `arcavex_layout_inspect` for the same
-loop. Preview returns an image. CLI-only capabilities such as installing fonts and authoring
-extensions require a shell. Report a missing capability early.
+loop. Preview returns an image. `arcavex_template_new` and `arcavex_project_create` start from
+nothing, and `arcavex_editor_apply` edits with undo. Installing fonts, authoring extensions and
+preprocessing images require a shell. Report a missing capability early. The full command-to-tool
+map is in [engine-and-loop.md](references/engine-and-loop.md#command--mcp-tool-map).
