@@ -120,3 +120,14 @@ def test_desktop_toolchains_are_pinned_to_exact_versions() -> None:
     assert channel and re.fullmatch(r"\d+\.\d+\.\d+", channel.group(1)), (
         f"Rust pin is not exact: {channel.group(1) if channel else None!r}"
     )
+
+
+def test_the_engine_lane_reads_unprefixed_release_outputs() -> None:
+    """The action prefixes outputs with the path except for the root package ``.``.
+
+    Reading ``.--release_created`` yields an empty string, so the lane is skipped and the run is
+    green: the release exists with no artifacts attached.
+    """
+    outputs = _load(_WORKFLOW_DIR / "release.yml")["jobs"]["prepare"]["outputs"]
+    assert "outputs.release_created" in outputs["engine_released"]
+    assert "outputs.tag_name" in outputs["engine_tag"]

@@ -28,8 +28,9 @@ jobs:
       contents: write
       pull-requests: write
     outputs:
-      engine_released: ${{ steps.release.outputs['.--release_created'] }}
-      engine_tag: ${{ steps.release.outputs['.--tag_name'] }}
+      # The root package's outputs carry no path prefix; only other packages get `<path>--`.
+      engine_released: ${{ steps.release.outputs.release_created }}
+      engine_tag: ${{ steps.release.outputs.tag_name }}
       desktop_released: ${{ steps.release.outputs['apps/desktop--release_created'] }}
       desktop_tag: ${{ steps.release.outputs['apps/desktop--tag_name'] }}
     steps:
