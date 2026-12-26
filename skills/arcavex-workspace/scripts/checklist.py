@@ -353,6 +353,10 @@ def render_brand(state: dict) -> str:
 
 
 def main() -> None:
+    # A stock Windows console is cp1252, which cannot print a Persian or Arabic name.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
