@@ -150,7 +150,7 @@ jobs:
       - name: Build wheel and install into a clean venv
         run: |
           uv build --wheel
-          uv venv /tmp/arcavex-install
+          uv venv --python 3.12 /tmp/arcavex-install
           uv pip install --python /tmp/arcavex-install dist/*.whl pypdfium2
 
       # The template is written here rather than taken from examples/: this job verifies the
@@ -187,8 +187,8 @@ jobs:
 
       - name: Render from the installed package
         run: |
-          uv run --python /tmp/arcavex-install arcavex doctor --json
-          uv run --python /tmp/arcavex-install arcavex render \
+          /tmp/arcavex-install/bin/arcavex doctor --json
+          /tmp/arcavex-install/bin/arcavex render \
             /tmp/smoke/template.yaml --format square -o /tmp/installed.png
           test -s /tmp/installed.png
 
@@ -197,7 +197,7 @@ jobs:
       # self-test. This is what pypdfium2 is installed for.
       - name: Render and validate a PDF with pypdfium2
         run: |
-          uv run --python /tmp/arcavex-install arcavex render \
+          /tmp/arcavex-install/bin/arcavex render \
             /tmp/smoke/template.yaml --format a4 -o /tmp/installed.pdf
           test -s /tmp/installed.pdf
           # The venv interpreter directly, not `uv run python`: inside a project directory the

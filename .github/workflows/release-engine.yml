@@ -70,7 +70,7 @@ jobs:
       # environment and use it, rather than trusting that the repository working tree behaved.
       - name: Verify the built wheel in a clean environment
         run: |
-          uv venv /tmp/verify
+          uv venv --python 3.12 /tmp/verify
           uv pip install --python /tmp/verify dist/*.whl
           /tmp/verify/bin/arcavex --version
           /tmp/verify/bin/arcavex --version | grep -q 'channel release'
